@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BIG ANGEL & CO</title>
+  <style>
+    /* --- Color palette: deep black + electric blue --- */
+    :root{
+      --bg-black: #07070a;
+      --panel-black: #0f1720;
+      --blue: #9f0eff; /* electric blue */
+      --muted: #9aa4b2;
+      --glass: rgba(255,255,255,0.04);
+      --accent: linear-gradient(90deg, rgba(14,165,255,1) 0%, rgba(0,122,255,1) 100%);
+    }
+
+    /* --- Reset & base --- */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg, var(--bg-black) 0%, #05060a 100%);
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.5;
+    }
+
+    /* --- Container --- */
+    .wrap {
+      max-width:1150px;
+      margin:0 auto;
+      padding:28px;
+    }
+
+    /* --- Header / Nav --- */
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      padding:12px 0;
+    }
+
+    .brand {
+      display:flex;
+      align-items:center;
+      gap:12px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .logo {
+      width:46px;
+      height:46px;
+      border-radius:10px;
+      background:var(--panel-black);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow:0 6px 18px rgba(0,0,0,0.6), inset 0 -4px 10px rgba(0,0,0,0.4);
+    }
+    .logo svg { filter: drop-shadow(0 1px 6px rgba(14,165,255,0.25)); }
+    .brand h1{font-size:1.05rem;margin:0}
+    .brand span{display:block;font-size:0.8rem;color:var(--muted)}
+
+    nav.desktop { display:flex; gap:14px; align-items:center; }
+    nav.desktop a{
+      color:var(--muted);
+      text-decoration:none;
+      font-weight:600;
+      padding:8px 10px;
+      border-radius:8px;
+    }
+    nav.desktop a:hover{ color:var(--blue); background:var(--glass) }
+
+    .btn-primary{
+      background:var(--accent);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color:transparent;
+      padding:10px 16px;
+      border-radius:10px;
+      position:relative;
+      font-weight:700;
+      cursor:pointer;
+      background-size:200% 100%;
+    }
+    .btn-primary:before{
+      /* faux gradient button behind clipped text */
+      content:"";
+      position:absolute; inset:0;
+      border-radius:10px;
+      background:var(--accent);
+      z-index:-1;
+      opacity:0.12;
+      filter:blur(6px);
+    }
+
+    /* mobile nav */
+    .mobile-toggle { display:none; background:transparent;border:0;color:var(--muted); cursor:pointer; }
+
+    /* --- Hero --- */
+    .hero {
+      display:grid;
+      grid-template-columns:1fr 420px;
+      gap:28px;
+      align-items:center;
+      margin:28px 0 36px;
+    }
+
+    .hero-card {
+      padding:30px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:14px;
+      box-shadow: 0 6px 30px rgba(2,6,23,0.6);
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    .hero h2{ margin:0 0 12px; font-size:2rem; letter-spacing:-0.02em }
+    .lead { color:var(--muted); margin-bottom:18px; font-size:1rem }
+
+    .cta-row { display:flex; gap:12px; flex-wrap:wrap }
+    .secondary{
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.06);
+      color:var(--muted);
+      padding:10px 14px;
+      border-radius:10px;
+      cursor:pointer;
+    }
+
+    /* stats */
+    .stats { display:flex; gap:12px; margin-top:18px; }
+    .stat { background:rgba(255,255,255,0.02); padding:12px 14px; border-radius:10px; text-align:center; min-width:86px }
+    .stat h3{ margin:0; font-size:1.1rem }
+    .stat p{ margin:6px 0 0; color:var(--muted); font-size:0.85rem }
+
+    /* hero aside card */
+    .contact-card {
+      padding:20px;
+      border-radius:12px;
+      background:linear-gradient(180deg, rgba(14,165,255,0.03), rgba(0,0,0,0.08));
+      border:1px solid rgba(14,165,255,0.06);
+    }
+    .contact-card h4{margin:0 0 8px}
+    .contact-card p{margin:0 0 12px;color:var(--muted)}
+
+    /* --- Services / Grid --- */
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin-bottom:30px }
+    .card{
+      background:var(--panel-black);
+      border-radius:12px;
+      padding:18px;
+      border:1px solid rgba(255,255,255,0.025);
+      box-shadow: 0 8px 30px rgba(2,6,23,0.5);
+    }
+    .card h3{margin:0 0 8px}
+    .card p{color:var(--muted); font-size:0.95rem}
+
+    /* --- Testimonials slider --- */
+    .slider { position:relative; overflow:hidden; border-radius:12px; padding:18px; background:linear-gradient(90deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00)); border:1px solid rgba(255,255,255,0.02) }
+    .slides { display:flex; transition:transform 400ms cubic-bezier(.2,.9,.25,1); gap:14px; }
+    .slide { min-width:320px; background:rgba(0,0,0,0.25); padding:16px; border-radius:10px }
+    .testimonial p{ color:var(--muted) }
+
+    /* --- Contact form --- */
+    form { display:grid; gap:12px }
+    input,textarea{
+      background:transparent; border:1px solid rgba(255,255,255,0.06); padding:10px 12px; border-radius:10px; color:var(--muted);
+      outline:none; font-size:0.95rem;
+    }
+    input:focus, textarea:focus{ border-color:rgba(14,165,255,0.6); box-shadow:0 6px 22px rgba(14,165,255,0.06) }
+    .row { display:flex; gap:12px }
+    .row .col{ flex:1 }
+
+    .small { font-size:0.85rem; color:#9da9b8 }
+
+    /* footer */
+    footer { margin-top:30px; color:var(--muted); text-align:center; padding:28px 0 60px }
+
+    /* --- Responsive --- */
+    @media (max-width:980px){
+      .hero { grid-template-columns:1fr }
+      nav.desktop { display:none }
+      .mobile-toggle { display:inline-block; }
+    }
+
+    @media (max-width:420px){
+      .hero h2{ font-size:1.5rem }
+      .slides { gap:10px }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand" onclick="scrollToTop()">
+        <div class="logo" aria-hidden="true">
+          <!-- simple blue cube logo -->
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="3" width="18" height="18" rx="3" fill="#001827"/>
+            <path d="M6 8.5L12 5l6 3.5v6L12 19 6 14.5v-6z" fill="#0ea5ff"/>
+          </svg>
+        </div>
+        <div>
+          <h1>BIG ANGEL & Co</h1>
+          <span>Design • Build • Scale</span>
+        </div>
+      </div>
+
+      <nav class="desktop">
+        <a href="#services">Services</a>
+        <a href="#team">Team</a>
+        <a href="#testimonials">Testimonials</a>
+        <a href="#contact">Contact</a>
+        <button class="btn-primary" onclick="openContact()">Get in touch</button>
+      </nav>
+
+      <button class="mobile-toggle" aria-expanded="false" onclick="toggleMenu(this)">☰</button>
+    </header>
+
+    <!-- mobile nav (hidden by default) -->
+    <div id="mobileMenu" style="display:none; margin-bottom:12px;">
+      <nav style="display:flex;gap:8px;flex-direction:column">
+        <a href="#services" onclick="toggleMenu()">Services</a>
+        <a href="#team" onclick="toggleMenu()">Team</a>
+        <a href="#testimonials" onclick="toggleMenu()">Testimonials</a>
+        <a href="#contact" onclick="toggleMenu()">Contact</a>
+      </nav>
+    </div>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-card">
+        <h2>We create and buid Digital products</h2>
+        <p class="lead">BIG ANGEl & Co helps startups and enterprises design, develop, and scale performant web & mobile products with a focus on delightful UX and clean engineering.</p>
+
+        <div class="cta-row">
+          <button class="btn-primary" onclick="openContact()">Start a project</button>
+          <button class="secondary" onclick="scrollToSection('services')">Our services</button>
+        </div>
+
+        <div class="stats" aria-hidden="true">
+          <div class="stat"><h3>120+</h3><p>Projects</p></div>
+          <div class="stat"><h3>40</h3><p>Team size</p></div>
+          <div class="stat"><h3>95%</h3><p>Client satisfaction</p></div>
+        </div>
+      </div>
+
+      <aside class="contact-card" id="heroContact">
+        <h4>Request a quote</h4>
+        <p>Tell us a bit about your idea and we'll propose a plan with timelines and costs.</p>
+        <form id="quickForm" onsubmit="submitQuickForm(event)">
+          <input id="qname" type="text" placeholder="Your name" required />
+          <input id="qemail" type="email" placeholder="Email address" required />
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button type="submit" class="btn-primary" style="flex:1">Send</button>
+            <button type="button" class="secondary" onclick="prefillDemo()">Demo</button>
+          </div>
+        </form>
+        <p class="small" style="margin-top:12px">We respond within 1-2 business days.</p>
+      </aside>
+    </section>
+
+    <!-- SERVICES -->
+    <section id="services">
+      <h2 style="margin-bottom:12px">Services</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Product Design</h3>
+          <p>Create pixel-perfect, user-centered interfaces and prototypes that convert.</p>
+        </div>
+        <div class="card">
+          <h3>Web Development</h3>
+          <p>Modern frontend & backend stacks: fast, accessible, and maintainable code.</p>
+        </div>
+        <div class="card">
+          <h3>Mobile Apps</h3>
+          <p>Cross-platform apps with native feel and smooth performance.</p>
+        </div>
+        <div class="card">
+          <h3>Cloud & DevOps</h3>
+          <p>Continuous delivery, monitoring, and secure infrastructure at scale.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEAM -->
+    <section id="team">
+      <h2 style="margin-bottom:12px">Team</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Big Angel</h3>
+          <p>Founder & CEO — Product strategy and client partnerships.</p>
+        </div>
+        <div class="card">
+          <h3>Mercy Ibrahim</h3>
+          <p>Head of Design — BIG ANGEL ,BIG GIFT & LENORA.</p>
+        </div>
+        <div class="card">
+          <h3>alexander Shelmi</h3>
+          <p>Engineering Lead — Systems architecture and reliability.</p>
+        </div>
+        <div class="card">
+          <h3>alexander shelmi</h3>
+          <p>Head of Growth — Go-to-market and analytics.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section id="testimonials" style="margin-top:10px;">
+      <h2 style="margin-bottom:12px">What clients say</h2>
+      <div class="slider card">
+        <div id="slides" class="slides">
+          <div class"slide testimonial">
+            <strong>“Transformed our product in 3 months — the team is excellent.”</strong>
+            <p>- Angel, CEO of tripple Z</p>
+          </div>
+          <div class="slide testimonial">
+            <strong>“Reliable delivery and great communication throughout.”</strong>
+            <p>- LONGWEN, Head of Ops at LONGS</p>
+          </div>
+          <div class="slide testimonial">
+            <strong>“Design quality exceeded expectations. Highly recommend.”</strong>
+            <p>- angel, Product Manager at Buildly</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" style="margin-top:18px;">
+      <h2 style="margin-bottom:12px">Contact</h2>
+      <div class="card" style="display:flex;gap:18px;flex-wrap:wrap">
+        <div style="flex:1; min-width:300px;">
+          <h3>Let's talk</h3>
+          <p class="small">Tell us about your project and preferred timeline; we’ll follow up with an initial plan.</p>
+          <p style="margin-top:8px"><strong>Email:</strong> BIGANGEL7com.co<br><strong>Phone:</strong> +7 (777)777777777</p>
+        </div>
+
+        <div style="flex:1; min-width:320px;">
+          <form id="mainForm" onsubmit="submitMainForm(event)">
+            <div class="row">
+              <div class="col"><input id="name" type="text" placeholder="Your name" required /></div>
+              <div class="col"><input id="email" type="email" placeholder="Email address" required /></div>
+            </div>
+            <input id="company" type="text" placeholder="Company (optional)" />
+            <textarea id="message" rows="5" placeholder="Short description of the project" required></textarea>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button type="submit" class="btn-primary">Send message</button>
+              <div class="small">We'll get back within 48 hours.</div>
+            </div>
+            <div id="formMessage" class="small" style="margin-top:6px;color: #8cf0ff; display:none"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>© <span id="year"></span> BIG ANGEL&Co — Crafted with care in blue & black.</div>
+    </footer>
+  </div>
+
+  <script>
+    // --- Basic interactivity & form validation ---
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    function scrollToTop(){ window.scrollTo({top:0, behavior:'smooth'}) }
+    function scrollToSection(id){ document.getElementById(id).scrollIntoView({behavior:'smooth'}) }
+
+    // Mobile menu toggle
+    function toggleMenu(btn){
+      const m = document.getElementById('mobileMenu');
+      const shown = m.style.display === 'block';
+      m.style.display = shown ? 'none' : 'block';
+      if(btn) btn.setAttribute('aria-expanded', String(!shown));
+    }
+
+    function openContact(){
+      document.getElementById('contact').scrollIntoView({behavior:'smooth'});
+      // focus the name field for convenience
+      setTimeout(()=> document.getElementById('name').focus(), 600);
+    }
+
+    // Quick demo prefill for hero mini-form
+    function prefillDemo(){
+      document.getElementById('qname').value = 'Demo Company';
+      document.getElementById('qemail').value = 'demo@company.com';
+    }
+
+    // Quick form submit (simulated)
+    function submitQuickForm(e){
+      e.preventDefault();
+      const name = document.getElementById('qname').value.trim();
+      const email = document.getElementById('qemail').value.trim();
+      if(!name || !email){ alert('Please fill both fields.'); return; }
+      // simulate sending
+      alert('Thanks, ' + name + '! We received your request and will email ' + email + '.');
+      e.target.reset();
+    }
+
+    // Main contact form: validate, simple spam-prevention, and simulated send
+    function submitMainForm(e){
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const message = document.getElementById('message').value.trim();
+
+      // Basic validation
+      if(name.length < 2){
+        return showFormMessage('Please enter a valid name (2+ characters).', true);
+      }
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+        return showFormMessage('Please enter a valid email address.', true);
+      }
+      if(message.length < 10){
+        return showFormMessage('Message should be at least 10 characters.', true);
+      }
+
+      // simple honeypot / spam protection: check a quick local count in sessionStorage
+      const key = 'bb_sent_count';
+      const sentCount = Number(sessionStorage.getItem(key) || 0);
+      if(sentCount >= 5) {
+        return showFormMessage('You have reached the demo message limit. Please try later.', true);
+      }
+
+      // pretend to send
+      showFormMessage('Sending message...', false);
+      setTimeout(() => {
+        sessionStorage.setItem(key, String(sentCount + 1));
+        showFormMessage('Message sent — thanks! We will reply to ' + email + ' shortly.', false);
+        e.target.reset();
+      }, 900);
+    }
+
+    function showFormMessage(text, isError){
+      const el = document.getElementById('formMessage');
+      el.style.display = 'block';
+      el.style.color = isError ? '#ff6b6b' : '#8cf0ff';
+      el.textContent = text;
+    }
+
+    // --- Testimonials slider (auto-advance) ---
+    (function testimonials(){
+      const slides = document.getElementById('slides');
+      const count = slides.children.length;
+      let index = 0;
+      let width = slides.children[0].getBoundingClientRect().width + 14; // includes gap
+
+      function update() {
+        // recalc width in case of responsive change
+        width = slides.children[0].getBoundingClientRect().width + 14;
+        slides.style.transform = `translateX(${-index * width}px)`;
+      }
+
+      // auto-step
+      setInterval(() => {
+        index = (index + 1) % count;
+        update();
+      }, 4000);
+
+      // update on resize
+      window.addEventListener('resize', update);
+    })();
+  </script>
+</body>
+</html>
